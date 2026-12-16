@@ -1,0 +1,1025 @@
+
+{% include 'includes/header.html' %}
+
+{% block content %}
+
+<style>
+    :root {
+        --ink: #182238;
+        --muted: #758096;
+        --purple: #7657e8;
+        --pink: #ed6b9a;
+        --line: #edf0f5;
+        --bg: #f7f8fc;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    .safety-dashboard {
+        width: 100%;
+        min-height: 100vh;
+        display: flex;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'DM Sans', sans-serif;
+    }
+
+    /* MAIN CONTENT */
+    .safety-main {
+        flex: 1;
+        min-width: 0;
+        width: 100%;
+        padding: 28px 30px 35px;
+    }
+
+    .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 27px;
+    }
+
+    .eyebrow {
+        font-size: 11px;
+        color: var(--muted);
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+    }
+
+    .safety-main h1 {
+        font: 800 27px Manrope, sans-serif;
+        letter-spacing: -1px;
+        margin: 5px 0;
+    }
+
+    .sub {
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .live-pill {
+        background: #eaf8f1;
+        color: #23875d;
+        border-radius: 30px;
+        padding: 8px 13px;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    /* NOTICE */
+    .notice {
+        border: 1px solid #f5dfb0;
+        background: #fffaf0;
+        color: #80612a;
+        border-radius: 12px;
+        padding: 12px 15px;
+        font-size: 12px;
+        line-height: 1.7;
+        margin-bottom: 20px;
+    }
+
+    /* STATISTICS */
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+        margin-bottom: 18px;
+    }
+
+    .stat,
+    .panel {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: 0 5px 22px rgba(32,42,70,.025);
+    }
+
+    .stat {
+        padding: 18px;
+        min-width: 0;
+    }
+
+    .stat-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .stat-icon {
+        width: 35px;
+        height: 35px;
+        flex-shrink: 0;
+        border-radius: 11px;
+        display: grid;
+        place-items: center;
+        font-size: 16px;
+        background: #f2efff;
+    }
+
+    .stat-value {
+        font: 800 25px Manrope, sans-serif;
+        margin: 13px 0 3px;
+    }
+
+    .stat-label {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 600;
+    }
+
+    .stat-foot {
+        font-size: 10px;
+        color: #29966b;
+        margin-top: 8px;
+    }
+
+    /* Region Dropdown - UI Fix */
+    #regionSelect {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        height: 42px;
+        padding: 8px 38px 8px 12px;
+        box-sizing: border-box;
+
+        font-family: 'DM Sans', sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        color: #182238;
+
+        background-color: #fff;
+        border: 1px solid #e5defb;
+        border-radius: 9px;
+
+        appearance: none;
+        -webkit-appearance: none;
+
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237657e8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        background-size: 16px;
+        cursor: pointer;
+        outline: none;
+    }
+
+    #regionSelect:focus {
+        border-color: #7657e8;
+        box-shadow: 0 0 0 3px rgba(118, 87, 232, 0.12);
+    }
+
+    /* MAP AND STATE */
+    .content-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.65fr) minmax(280px, .85fr);
+        gap: 17px;
+        margin-bottom: 17px;
+    }
+
+    .panel {
+        padding: 19px;
+        min-width: 0;
+    }
+
+    .panel-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .panel h2 {
+        font: 800 15px Manrope, sans-serif;
+        margin: 0;
+    }
+
+    .panel-desc {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 5px;
+        line-height: 1.6;
+    }
+
+    .official-map-frame {
+        height: 620px;
+        width: 100%;
+        border: 1px solid #e7e9f0;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #f8f9fd;
+    }
+
+    .official-map-frame iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: #f8f9fd;
+    }
+
+    .map-legend {
+        display: flex;
+        gap: 13px;
+        flex-wrap: wrap;
+        font-size: 10px;
+        color: var(--muted);
+        margin-top: 12px;
+    }
+
+    .legend-dot {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 3px;
+        margin-right: 5px;
+    }
+
+    .map-hint {
+        font-size: 10px;
+        color: #8b93a4;
+        background: #f7f8fc;
+        border-radius: 8px;
+        padding: 8px 10px;
+        line-height: 1.7;
+    }
+
+    /* STATE BOX */
+    .state-box {
+        background: #f8f6ff;
+        border: 1px solid #ece6ff;
+        border-radius: 13px;
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+
+    .state-box .state-name {
+        font: 800 18px Manrope, sans-serif;
+    }
+
+    .state-box .state-count {
+        font: 800 29px Manrope, sans-serif;
+        color: var(--purple);
+        margin: 8px 0 0;
+    }
+
+    .state-box small {
+        color: var(--muted);
+        font-size: 10px;
+    }
+
+    .mini-stat {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        border-bottom: 1px solid var(--line);
+        padding: 10px 0;
+        font-size: 12px;
+    }
+
+    .mini-stat:last-child {
+        border: 0;
+    }
+
+    /* CHARTS */
+    .chart-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 17px;
+        margin-bottom: 17px;
+    }
+
+    .chart-wrap {
+        height: 230px;
+        position: relative;
+    }
+
+    /* POSITIVE ACTION */
+    .positive-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 13px;
+    }
+
+    .positive {
+        background: #f8f9fd;
+        border-radius: 13px;
+        padding: 15px;
+    }
+
+    .positive .p-icon {
+        font-size: 20px;
+    }
+
+    .positive h3 {
+        font: 800 13px Manrope, sans-serif;
+        margin: 9px 0 5px;
+    }
+
+    .positive p {
+        font-size: 11px;
+        color: var(--muted);
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    /* DASHBOARD FOOTER */
+    .dashboard-footer {
+        font-size: 10px;
+        color: #9aa2b1;
+        text-align: center;
+        padding: 24px 0 0;
+    }
+
+    /* RESPONSIVE */
+    @media(max-width: 1200px) {
+        .stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .content-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media(max-width: 900px) {
+        .safety-main {
+            width: 100%;
+            padding: 22px 18px;
+        }
+
+        .chart-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media(max-width: 768px) {
+        .safety-dashboard {
+            display: block;
+        }
+
+        .safety-main {
+            width: 100%;
+            padding: 20px 15px;
+        }
+
+        .positive-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .official-map-frame {
+            height: 450px;
+        }
+
+        .safety-main h1 {
+            font-size: 22px;
+        }
+    }
+
+    @media(max-width: 480px) {
+        .stats {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+
+<div class="safety-dashboard">
+
+    <!-- MAIN DASHBOARD -->
+    <main class="safety-main" id="overview">
+
+        <header class="topbar">
+
+            <div>
+                <div class="eyebrow">SAFETY INTELLIGENCE / INDIA</div>
+
+                <h1>India Safety Overview</h1>
+
+                <div class="sub">
+                    Awareness, transparency and action for a safer India.
+                </div>
+            </div>
+
+            <div class="live-pill">
+                ● DEMO DASHBOARD
+            </div>
+
+        </header>
+
+
+        <div class="notice">
+            <b>Important:</b>
+            This page uses fictional sample figures for UI demonstration only
+            — they are not official rape-report statistics. The map shown here
+            is the Survey of India Political Map, English 13th Edition (2026).
+            Never display survivor names, exact addresses or identifying details.
+        </div>
+
+
+        <!-- STATISTICS -->
+        <section class="stats">
+
+            <div class="stat">
+                <div class="stat-top">
+                    <span class="stat-label">Reports shown in demo</span>
+                    <span class="stat-icon">▤</span>
+                </div>
+
+                <div class="stat-value" id="totalReports">—</div>
+
+                <div class="stat-foot">Illustrative data only</div>
+            </div>
+
+
+            <div class="stat">
+                <div class="stat-top">
+                    <span class="stat-label">States / UTs on map</span>
+                    <span class="stat-icon" style="background:#eaf7f1">⌖</span>
+                </div>
+
+                <div class="stat-value">36</div>
+
+                <div class="stat-foot">India state and UT coverage</div>
+            </div>
+
+
+            <div class="stat">
+                <div class="stat-top">
+                    <span class="stat-label">Safety resources</span>
+                    <span class="stat-icon" style="background:#fff1f5">♡</span>
+                </div>
+
+                <div class="stat-value">24 × 7</div>
+
+                <div class="stat-foot">Emergency support awareness</div>
+            </div>
+
+
+            <div class="stat">
+                <div class="stat-top">
+                    <span class="stat-label">Focus</span>
+                    <span class="stat-icon" style="background:#fff7e9">✦</span>
+                </div>
+
+                <div class="stat-value">Prevention</div>
+
+                <div class="stat-foot">Education • Support • Action</div>
+            </div>
+
+        </section>
+
+
+        <!-- INDIA MAP -->
+        <section class="content-grid" id="map-section">
+
+            <div class="panel">
+
+                <div class="panel-head">
+
+                    <div>
+                        <h2>India map · State-wise reports</h2>
+
+                        <div class="panel-desc">
+                            Official government political map reference.
+                            State-wise demo figures are shown separately.
+                        </div>
+                    </div>
+
+                    <span class="eyebrow">INTERACTIVE MAP</span>
+
+                </div>
+
+
+                <div class="official-map-frame">
+
+                    <iframe
+                        title="Survey of India Political Map of India, English 13th Edition 2026"
+                        src="https://surveyofindia.gov.in/UserFiles/files/FINAL_WITH_REG_No_POL_MAP_4M_ENGLISH_13thEdn2026%281%29.pdf#view=FitH"
+                        loading="lazy">
+                    </iframe>
+
+                </div>
+
+
+                <div class="map-hint mt-2">
+
+                    Official reference: Survey of India, Political Map of India,
+                    English 13th Edition (2026).
+
+                    <a href="https://surveyofindia.gov.in/UserFiles/files/FINAL_WITH_REG_No_POL_MAP_4M_ENGLISH_13thEdn2026%281%29.pdf"
+                       target="_blank"
+                       rel="noopener">
+                        Open official map PDF
+                    </a>.
+
+                    Use the PDF zoom controls to inspect Jammu &amp; Kashmir,
+                    Ladakh and the northern boundary.
+
+                </div>
+
+            </div>
+
+
+            <!-- STATE SNAPSHOT -->
+            <div class="panel">
+
+                <div class="panel-head">
+
+                    <div>
+                        <h2>State snapshot</h2>
+
+                        <div class="panel-desc">
+                            Illustrative state / UT figures (not official)
+                        </div>
+                    </div>
+
+                    <span style="font-size:20px">⌖</span>
+
+                </div>
+
+
+                <div class="state-box">
+
+                    <div class="eyebrow mb-2">SELECT REGION</div>
+                    
+                    <select id="regionSelect"
+                            class="form-select form-select-sm mb-2"
+                            aria-label="Select state or union territory">
+                    </select>
+                    <br>
+                    <div class="state-name" id="stateName">
+                        Select a state
+                    </div>
+
+                    <div class="state-count" id="stateCount">
+                        —
+                    </div>
+
+                    <small>
+                        Illustrative reports in sample dataset
+                    </small>
+
+                </div>
+
+
+                <div class="mini-stat">
+                    <span>Share of demo total</span>
+                    <b id="stateShare">—</b>
+                </div>
+
+                <div class="mini-stat">
+                    <span>Data status</span>
+                    <b style="color:#bd8731">Sample only</b>
+                </div>
+
+                <div class="mini-stat">
+                    <span>Reporting period</span>
+                    <b>Demo / no year</b>
+                </div>
+
+                <div class="mini-stat">
+                    <span>Next step</span>
+                    <b>Verify official data</b>
+                </div>
+
+
+                <p class="panel-desc mt-3">
+                    Figures should be interpreted carefully. A higher number
+                    can reflect population size, reporting access and
+                    registration practices; it does not by itself measure
+                    the safety of a state.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- ANALYTICS -->
+        <section class="chart-grid" id="analytics">
+
+            <div class="panel">
+
+                <div class="panel-head">
+
+                    <div>
+                        <h2>Top regions in sample data</h2>
+
+                        <div class="panel-desc">
+                            Illustrative values · not official statistics
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="chart-wrap">
+                    <canvas id="stateChart"></canvas>
+                </div>
+
+            </div>
+
+
+            <div class="panel">
+
+                <div class="panel-head">
+
+                    <div>
+                        <h2>What builds safer communities?</h2>
+
+                        <div class="panel-desc">
+                            Positive action areas — not incident statistics
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="chart-wrap">
+                    <canvas id="actionChart"></canvas>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- POSITIVE ACTION -->
+        <section class="panel mb-3" id="positive">
+
+            <div class="panel-head">
+
+                <div>
+                    <h2>Progress is possible · positive action</h2>
+
+                    <div class="panel-desc">
+                        Use this space to highlight verified prevention,
+                        support and awareness initiatives.
+                    </div>
+                </div>
+
+                <span style="font-size:20px">✧</span>
+
+            </div>
+
+
+            <div class="positive-grid">
+
+                <div class="positive">
+
+                    <div class="p-icon">📚</div>
+
+                    <h3>Awareness & education</h3>
+
+                    <p>
+                        Promote consent education, bystander awareness
+                        and safe-school programmes.
+                    </p>
+
+                </div>
+
+
+                <div class="positive">
+
+                    <div class="p-icon">🤝</div>
+
+                    <h3>Support survivors</h3>
+
+                    <p>
+                        Share verified support services and encourage
+                        survivor-centred, confidential care.
+                    </p>
+
+                </div>
+
+
+                <div class="positive">
+
+                    <div class="p-icon">🛡️</div>
+
+                    <h3>Community prevention</h3>
+
+                    <p>
+                        Encourage safer public spaces, responsive
+                        reporting systems and community action.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PRIVACY -->
+        <section class="panel mb-3" id="privacy">
+
+            <div class="panel-head">
+                <div>
+                    <h2>Protect Privacy</h2>
+                    <div class="panel-desc">
+                        Responsible information sharing and survivor confidentiality.
+                    </div>
+                </div>
+                <span style="font-size:20px">🔒</span>
+            </div>
+
+            <p class="panel-desc">
+                Never display survivor names, exact addresses or identifying
+                details. Always protect sensitive personal information.
+            </p>
+
+        </section>
+
+
+        <!-- DASHBOARD FOOTER -->
+        <div class="dashboard-footer">
+            SAFETYQUEEN · Awareness dashboard concept · Protect privacy ·
+            Verify every statistic before publication
+        </div>
+
+    </main>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+<script>
+
+    // FICTIONAL UI-TEST DATA ONLY.
+    // Replace with verified official data from your Django backend.
+
+    const sampleReports = {
+
+        "Andhra Pradesh":120,
+        "Arunachal Pradesh":18,
+        "Assam":95,
+        "Bihar":150,
+        "Chhattisgarh":72,
+        "Goa":12,
+        "Gujarat":110,
+        "Haryana":88,
+        "Himachal Pradesh":24,
+        "Jharkhand":80,
+        "Karnataka":130,
+        "Kerala":65,
+        "Madhya Pradesh":175,
+        "Maharashtra":190,
+        "Manipur":15,
+        "Meghalaya":20,
+        "Mizoram":8,
+        "Nagaland":7,
+        "Odisha":90,
+        "Punjab":60,
+        "Rajasthan":160,
+        "Sikkim":5,
+        "Tamil Nadu":115,
+        "Telangana":105,
+        "Tripura":22,
+        "Uttar Pradesh":210,
+        "Uttarakhand":35,
+        "West Bengal":140,
+        "Andaman and Nicobar Islands":3,
+        "Chandigarh":9,
+        "Dadra and Nagar Haveli and Daman and Diu":4,
+        "Delhi":100,
+        "Jammu and Kashmir":40,
+        "Ladakh":2,
+        "Lakshadweep":1,
+        "Puducherry":6
+
+    };
+
+
+    // TOTAL REPORTS
+
+    const total = Object.values(sampleReports).reduce(
+        (a, b) => a + b,
+        0
+    );
+
+    document.getElementById('totalReports').textContent =
+        total.toLocaleString('en-IN');
+
+
+    // REGION DROPDOWN
+
+    const regionSelect = document.getElementById('regionSelect');
+
+    Object.keys(sampleReports)
+        .sort((a, b) => a.localeCompare(b))
+        .forEach(name => {
+
+            const option = document.createElement('option');
+
+            option.value = name;
+            option.textContent = name;
+
+            regionSelect.appendChild(option);
+
+        });
+
+
+    // UPDATE REGION DETAILS
+
+    function updateRegion(name) {
+
+        const value = sampleReports[name];
+
+        document.getElementById('stateName').textContent = name;
+
+        document.getElementById('stateCount').textContent =
+            value.toLocaleString('en-IN');
+
+        document.getElementById('stateShare').textContent =
+            ((value / total) * 100).toFixed(1) + '%';
+
+    }
+
+
+    regionSelect.addEventListener('change', function(e) {
+
+        updateRegion(e.target.value);
+
+    });
+
+    updateRegion(regionSelect.value);
+
+
+    // TOP REGIONS CHART
+
+    const topEntries = Object.entries(sampleReports)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 7);
+
+
+    new Chart(document.getElementById('stateChart'), {
+
+        type: 'bar',
+
+        data: {
+
+            labels: topEntries.map(x => x[0]),
+
+            datasets: [{
+
+                data: topEntries.map(x => x[1]),
+
+                backgroundColor: '#9b86ef',
+
+                borderRadius: 6,
+
+                maxBarThickness: 25
+
+            }]
+
+        },
+
+        options: {
+
+            maintainAspectRatio: false,
+
+            indexAxis: 'y',
+
+            plugins: {
+
+                legend: {
+                    display: false
+                },
+
+                tooltip: {
+
+                    callbacks: {
+
+                        label: c => ' Demo value: ' + c.raw
+
+                    }
+
+                }
+
+            },
+
+            scales: {
+
+                x: {
+
+                    beginAtZero: true,
+
+                    grid: {
+                        color: '#f0f1f5'
+                    }
+
+                },
+
+                y: {
+
+                    grid: {
+                        display: false
+                    },
+
+                    ticks: {
+
+                        font: {
+                            size: 10
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    });
+
+
+    // POSITIVE ACTION CHART
+
+    new Chart(document.getElementById('actionChart'), {
+
+        type: 'doughnut',
+
+        data: {
+
+            labels: [
+                'Education',
+                'Support services',
+                'Safer public spaces',
+                'Community reporting'
+            ],
+
+            datasets: [{
+
+                data: [30, 25, 25, 20],
+
+                backgroundColor: [
+                    '#7657e8',
+                    '#ed6b9a',
+                    '#64b99b',
+                    '#f1bd68'
+                ],
+
+                borderWidth: 0,
+
+                hoverOffset: 5
+
+            }]
+
+        },
+
+        options: {
+
+            maintainAspectRatio: false,
+
+            cutout: '66%',
+
+            plugins: {
+
+                legend: {
+
+                    position: 'bottom',
+
+                    labels: {
+
+                        usePointStyle: true,
+
+                        boxWidth: 7,
+
+                        padding: 13,
+
+                        font: {
+                            size: 10
+                        }
+
+                    }
+
+                },
+
+                tooltip: {
+
+                    callbacks: {
+
+                        label: c =>
+                            c.label + ' (illustrative focus share)'
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    });
+
+
+</script>
+
+{% endblock %}
+
+{% include 'includes/footer.html' %}
