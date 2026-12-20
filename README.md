@@ -10,11 +10,10 @@ users with safety-related services and emergency support.
 
 ### Backend
 - Python
-- Django
-- Django REST Framework
+- FastAPI
 
 ### Database
-- MySQL
+- PostgreSQL
 
 ### API Testing
 - Postman
